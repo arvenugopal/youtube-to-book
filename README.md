@@ -23,7 +23,7 @@ Convert long YouTube talks, tutorials, and lectures into readable, offline **Boo
 ## Setup (One-Time)
 
 ```bash
-cd /Users/venugopalar/.gemini/antigravity/scratch/youtube-to-book
+cd youtube-to-book
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
