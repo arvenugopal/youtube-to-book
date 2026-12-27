@@ -7,7 +7,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer
 
 from yt2book.formatter import Book
 
@@ -94,7 +94,7 @@ def render_book_pdf(book: Book, output_path: str | Path) -> Path:
     for ch in book.chapters:
         story.append(
             Paragraph(
-                f"<b>Chapter {ch.number}</b> ({escape(ch.start_timestamp)}) — {escape(ch.title)}",
+                f"<b>Chapter {ch.number}</b> — {escape(ch.title)}",
                 body,
             )
         )
@@ -103,11 +103,13 @@ def render_book_pdf(book: Book, output_path: str | Path) -> Path:
     for ch in book.chapters:
         story.append(
             Paragraph(
-                f"Chapter {ch.number}: {escape(ch.title)} "
-                f"<font size='9' color='#64748B'>[{escape(ch.start_timestamp)}]</font>",
+                f"Chapter {ch.number}: {escape(ch.title)}",
                 h1,
             )
         )
+        if ch.image_path and ch.image_path.exists():
+            story.append(Image(str(ch.image_path), width=6.0 * inch, height=3.375 * inch))
+            story.append(Spacer(1, 0.15 * inch))
         for para in ch.paragraphs:
             story.append(Paragraph(escape(para), body))
         if ch.takeaway:

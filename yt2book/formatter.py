@@ -2,7 +2,9 @@
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
+from yt2book.rewriter import polish_chapter_prose
 from yt2book.transcript import TranscriptSegment
 
 
@@ -13,8 +15,10 @@ class Chapter:
     number: int
     title: str
     start_timestamp: str
+    start_seconds: float
     paragraphs: list[str]
     takeaway: str
+    image_path: Path | None = None
 
 
 @dataclass
@@ -71,18 +75,15 @@ def build_book(
     for idx, group in enumerate(buckets, start=1):
         cleaned = [_clean_text(s.text) for s in group]
         cleaned = [c for c in cleaned if c]
-        # Group every ~5 caption lines into a paragraph for readability.
-        paragraphs = [
-            " ".join(cleaned[i : i + 5]) for i in range(0, len(cleaned), 5) if cleaned[i : i + 5]
-        ]
-        first_sentence = paragraphs[0].split(".")[0].strip() if paragraphs else f"Section {idx}"
-        chapter_title = (first_sentence[:65] + "...") if len(first_sentence) > 65 else first_sentence
+        raw_block = " ".join(cleaned)
+        chapter_title, paragraphs = polish_chapter_prose(raw_block)
         takeaway = paragraphs[-1][:220] if paragraphs else ""
         chapters.append(
             Chapter(
                 number=idx,
                 title=chapter_title or f"Chapter {idx}",
                 start_timestamp=_format_ts(group[0].start),
+                start_seconds=group[0].start,
                 paragraphs=paragraphs,
                 takeaway=takeaway,
             )

@@ -1,9 +1,11 @@
 """CLI entrypoint for converting a YouTube URL into a Book PDF."""
 
 import argparse
+import tempfile
 from pathlib import Path
 
 from yt2book.formatter import build_book
+from yt2book.media import extract_chapter_frames
 from yt2book.pdf_builder import render_book_pdf
 from yt2book.transcript import extract_video_id, fetch_transcript
 
@@ -25,7 +27,15 @@ def convert_youtube_to_book(
         chapter_seconds=chapter_seconds,
     )
     out_path = output or f"{video_id}_book.pdf"
-    return render_book_pdf(book, out_path)
+    with tempfile.TemporaryDirectory(prefix="yt2book_frames_") as tmp_dir:
+        frames = extract_chapter_frames(
+            url=url,
+            timestamps_sec=[ch.start_seconds for ch in book.chapters],
+            output_dir=tmp_dir,
+        )
+        for ch, frame in zip(book.chapters, frames, strict=False):
+            ch.image_path = frame
+        return render_book_pdf(book, out_path)
 
 
 def main(argv: list[str] | None = None) -> int:
